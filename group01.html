@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trouble Quest · Project Hunters · CEIT 435</title>
+<!-- Self-contained on purpose: this file is also the course submission (group01.html). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1220; --bg-grid: #131d33; --panel: #0f172a; --border: #1f2d47; --border-strong: #334155;
+  --text: #e6edf7; --text-soft: #cbd5e1; --text-quiet: #94a3b8;
+  --accent: #22d3ee; --accent-hover: #67e8f9; --accent-tint: #0b1f2e; --warn: #fbbf24; --ok: #34d399;
+  --font-head: 'Space Grotesk', system-ui, sans-serif; --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; color: var(--text); font-family: var(--font-body); line-height: 1.55;
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--bg-grid) 1px, transparent 1px), linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+a { color: var(--accent); }
+a:hover { color: var(--accent-hover); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--accent); color: var(--bg); padding: 8px 12px; border-radius: 6px; }
+.skip:focus { left: 8px; }
+
+.nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 12px 32px; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--font-head); font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.nav-links a { color: var(--text-quiet); text-decoration: none; padding: 10px 0; font-size: 15px; }
+.nav-links a:hover, .nav-links a[aria-current='page'] { color: var(--text); }
+
+.banner { border-bottom: 1px solid var(--border); background: var(--panel); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
+.banner .wrap { padding-top: 64px; padding-bottom: 64px; }
+.eyebrow { font-family: var(--font-mono); font-size: 13px; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+h1 { margin: 16px 0 0; font-family: var(--font-head); font-size: 48px; line-height: 1.15; max-width: 900px; }
+.tagline { margin: 16px 0 0; font-size: 19px; color: var(--text-soft); max-width: 720px; }
+
+section { padding-top: 56px; scroll-margin-top: 72px; }
+h2 { margin: 6px 0 20px; font-family: var(--font-head); font-size: 30px; }
+h3 { margin: 0; font-size: 18px; }
+p { margin: 0; }
+.quiet { color: var(--text-quiet); }
+.soft { color: var(--text-soft); }
+.label { font-family: var(--font-mono); font-size: 12px; color: var(--text-quiet); letter-spacing: 0.06em; text-transform: uppercase; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { border: 1px solid var(--border); border-radius: 10px; background: var(--panel); padding: 20px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.card.planned { border-style: dashed; border-color: var(--border-strong); background: var(--bg); }
+.card.current { border-color: var(--accent); background: var(--accent-tint); }
+.badge { font-family: var(--font-mono); font-size: 12px; font-weight: 600; border: 1px solid currentColor; border-radius: 4px; padding: 3px 8px; text-transform: uppercase; }
+.badge.ok { color: var(--ok); }
+.badge.warn { color: var(--warn); border-style: dashed; }
+.badge.plain { color: var(--text); }
+.summary { max-width: 760px; display: flex; flex-direction: column; gap: 16px; font-size: 18px; color: var(--text-soft); }
+.list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.list li { display: flex; gap: 12px; }
+.list li::before { content: '>'; font-family: var(--font-mono); color: var(--warn); }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+figure img, .shot-missing { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--panel); display: block; }
+.shot-missing { display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; border-style: dashed; color: var(--text-quiet); font-family: var(--font-mono); font-size: 13px; }
+figcaption { font-size: 14px; color: var(--text-quiet); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+
+footer { margin-top: 64px; border-top: 1px solid var(--border); background: var(--bg); padding: 24px 0; color: var(--text-quiet); font-size: 14px; }
+
+@media (max-width: 600px) {
+  .nav { padding: 10px 16px; }
+  .wrap { padding: 0 16px; }
+  .banner .wrap { padding-top: 40px; padding-bottom: 40px; }
+  h1 { font-size: 32px; }
+  h2 { font-size: 25px; }
+  section { padding-top: 44px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="#main">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#22d3ee" stroke-width="1.75" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="14" cy="22" r="3"/><path d="M9 6h10M8 8.5l4.5 11M20 8.5l-4.5 11"/></svg>
+    Trouble Quest
+  </a>
+  <div class="nav-links">
+    <a href="#team">Team</a>
+    <a href="#summary">Summary</a>
+    <a href="#features">Features</a>
+    <a href="#technology">Technology</a>
+    <a href="#audience">Audience</a>
+    <a href="#visuals">Visuals</a>
+  </div>
+</nav>
+
+<main id="main">
+  <!-- A. Project title -->
+  <header class="banner">
+    <div class="wrap">
+      <div class="eyebrow">CEIT 435 // Group 01 // Project Hunters</div>
+      <h1>Trouble Quest: A Story-Driven Game for Learning TCP/IP Troubleshooting</h1>
+      <p class="tagline">Read the trouble ticket, fix the network in Cisco Packet Tracer, close the incident.</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- B. Team information -->
+    <section id="team" aria-labelledby="team-h">
+      <div class="eyebrow">// 01</div>
+      <h2 id="team-h">Team</h2>
+      <div class="grid">
+        <div class="card"><h3>Arzu Topaloğlu</h3><p class="quiet">Project coordinator, web UI design, Layer 1 Packet Tracer topology, testing</p></div>
+        <div class="card"><h3>Zeynep Sümeyra Yıldırım</h3><p class="quiet">Content manager, educational scenarios, documentation</p></div>
+        <div class="card"><h3>Ömer Ali Sarikol</h3><p class="quiet">Web developer and technical lead, core systems, Packet Tracer integration</p></div>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <div class="card"><span class="label">Group</span><p><strong>Group 01 · Project Hunters</strong></p></div>
+        <div class="card"><span class="label">Contact email</span><p><strong>[official project email address]</strong></p></div>
+      </div>
+    </section>
+
+    <!-- C. Project summary -->
+    <section id="summary" aria-labelledby="summary-h">
+      <div class="eyebrow">// 02</div>
+      <h2 id="summary-h">Project summary</h2>
+      <div class="summary">
+        <p>[The problem: one or two sentences on why beginners find network troubleshooting hard.] Trouble Quest is for introductory networking students and CCNA beginners, and it teaches them to find faults layer by layer across the TCP/IP model.</p>
+        <p>Players follow a story on the website, repair a broken network in Cisco Packet Tracer and enter a validation code to record their progress. [Why it is meaningful: one sentence.]</p>
+      </div>
+    </section>
+
+    <!-- D. Key features -->
+    <section id="features" aria-labelledby="features-h">
+      <div class="eyebrow">// 03</div>
+      <h2 id="features-h">Key features</h2>
+      <div class="grid">
+        <div class="card"><span class="badge ok">Working</span><h3>Story-driven missions</h3><p class="quiet">Each mission opens with a trouble ticket that sets up the fault to find.</p></div>
+        <div class="card"><span class="badge ok">Working</span><h3>Hands-on Packet Tracer tasks</h3><p class="quiet">Students fix a seeded Layer 1 fault in a .pka file built with the Activity Wizard.</p></div>
+        <div class="card"><span class="badge ok">Working</span><h3>Checkpoint codes</h3><p class="quiet">Packet Tracer gives a code at each checkpoint of a lab (33%, 67%, 100%); typing it into the site records how far the player has got.</p></div>
+        <div class="card"><span class="badge ok">Working</span><h3>Progress dashboard</h3><p class="quiet">Shows each layer's progress and an overall percentage across the four TCP/IP layers.</p></div>
+        <div class="card"><span class="badge ok">Working</span><h3>Hints and debrief</h3><p class="quiet">Hints appear one at a time, and a debrief explains the fault after a correct code.</p></div>
+        <div class="card planned"><span class="badge warn">Planned</span><h3>More layers, automatic checking</h3><p class="quiet">Internet, Transport and Application missions, and validation that needs no typed code.</p></div>
+      </div>
+    </section>
+
+    <!-- E. Technology stack -->
+    <section id="technology" aria-labelledby="tech-h">
+      <div class="eyebrow">// 04</div>
+      <h2 id="tech-h">Technology stack</h2>
+      <div class="grid">
+        <div class="card"><span class="label" style="color:var(--accent)">Frontend / platform</span><p class="soft">HTML, CSS and JavaScript website with no framework. The practical missions run in Cisco Packet Tracer.</p></div>
+        <div class="card"><span class="label" style="color:var(--accent)">Backend / database</span><p class="soft">No server in the prototype: mission content is a JSON file and progress is saved in the browser. Planned: Firebase (Authentication and Firestore) for saved accounts [to confirm].</p></div>
+        <div class="card"><span class="label" style="color:var(--accent)">Other tools</span><p class="soft">Cisco Packet Tracer and its Activity Wizard for the .pka missions. [Design, content or AI tools used in the product.]</p></div>
+      </div>
+    </section>
+
+    <!-- F. Target audience -->
+    <section id="audience" aria-labelledby="audience-h">
+      <div class="eyebrow">// 05</div>
+      <h2 id="audience-h">Target audience</h2>
+      <div class="grid">
+        <div class="card"><span class="label">Who</span><p>Introductory networking students and CCNA beginners.</p></div>
+        <div class="card"><span class="label">Level and age</span><p>[Age group and prior knowledge, such as a first networking course.]</p></div>
+        <div class="card"><span class="label">Setting</span><p>[Where it is used, such as a course lab or self-study.] Needs Cisco Packet Tracer installed.</p></div>
+      </div>
+    </section>
+
+    <!-- G. Visuals. For submission, replace each placeholder div with:
+         <img src="https://FULL-PUBLIC-LINK.png" alt="Describe what the picture shows">
+         Links must open without a login (check in a private window). -->
+    <section id="visuals" aria-labelledby="visuals-h">
+      <div class="eyebrow">// 06</div>
+      <h2 id="visuals-h">Visuals</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+        <figure>
+          <div class="shot-missing" role="img" aria-label="Screenshot placeholder: main menu">[Main menu screenshot link]</div>
+          <figcaption><span class="badge plain">Screenshot</span>The main menu with the story premise and the Start shift button.</figcaption>
+        </figure>
+        <figure>
+          <div class="shot-missing" role="img" aria-label="Screenshot placeholder: operations dashboard">[Dashboard screenshot link]</div>
+          <figcaption><span class="badge plain">Screenshot</span>The operations dashboard: overall progress and one row per TCP/IP layer.</figcaption>
+        </figure>
+        <figure>
+          <div class="shot-missing" role="img" aria-label="Screenshot placeholder: incident page">[Incident page screenshot link]</div>
+          <figcaption><span class="badge plain">Screenshot</span>An incident page with the trouble ticket, hints and the validation code box.</figcaption>
+        </figure>
+        <figure>
+          <div class="shot-missing" role="img" aria-label="Screenshot placeholder: Packet Tracer topology">[Packet Tracer screenshot link]</div>
+          <figcaption><span class="badge plain">Screenshot</span>The Layer 1 network in Packet Tracer, with the fault to find.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Optional sections -->
+    <section id="status" aria-labelledby="status-h">
+      <div class="eyebrow">// 07</div>
+      <h2 id="status-h">Timeline</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))">
+        <div class="card"><span class="label">15 Oct – 22 Nov</span><h3>1. Analysis and design</h3></div>
+        <div class="card"><span class="label">04 Nov – 26 Nov</span><h3>2. Prototype development</h3></div>
+        <div class="card"><span class="label">27 Nov – 10 Dec</span><h3>3. Course deliverables</h3></div>
+        <div class="card current"><span class="label" style="color:var(--accent)">11 Dec – 24 Dec</span><h3>4. Testing and refinement</h3></div>
+        <div class="card"><span class="label">25 Dec – 14 Jan</span><h3>5. Final submission</h3></div>
+      </div>
+    </section>
+
+    <section id="scenario" aria-labelledby="scenario-h">
+      <div class="eyebrow">// 08</div>
+      <h2 id="scenario-h">A player's first mission</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+        <div class="card"><span class="label" style="color:var(--accent)">01 Read</span><p class="quiet">The player opens the Layer 1 incident and reads the trouble ticket.</p></div>
+        <div class="card"><span class="label" style="color:var(--accent)">02 Fix</span><p class="quiet">They download the .pka file and repair the network in Packet Tracer.</p></div>
+        <div class="card"><span class="label" style="color:var(--accent)">03 Submit</span><p class="quiet">They enter the code Packet Tracer gives at each checkpoint, up to 100%.</p></div>
+        <div class="card"><span class="label" style="color:var(--accent)">04 Learn</span><p class="quiet">The debrief explains the fault, and the dashboard shows the layer restored.</p></div>
+      </div>
+    </section>
+
+    <section id="future" aria-labelledby="future-h">
+      <div class="eyebrow">// 09</div>
+      <h2 id="future-h">Plans for CEIT 436</h2>
+      <div class="card planned">
+        <ul class="list">
+          <li>Missions for the Internet, Transport and Application layers</li>
+          <li>Fully automated validation and feedback between Packet Tracer and the website</li>
+          <li>Formal user testing with target students</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">CEIT 435 – Project Development and Management I · Department of CEIT, Middle East Technical University · Group 01, Project Hunters</div>
+</footer>
+</body>
+</html>

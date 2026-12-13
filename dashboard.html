@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations dashboard · Trouble Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/dashboard.js"></script>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="index.html">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#22d3ee" stroke-width="1.75" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="14" cy="22" r="3"/><path d="M9 6h10M8 8.5l4.5 11M20 8.5l-4.5 11"/></svg>
+    <span class="brand-name">Trouble Quest</span>
+    <span class="brand-tag">NOC TERMINAL</span>
+  </a>
+  <div class="nav-links">
+    <a href="dashboard.html" aria-current="page">Dashboard</a>
+    <a href="index.html">How to play</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow" id="d-eyebrow">Shift 01</div>
+      <h1>Operations dashboard</h1>
+    </div>
+    <p class="quiet" style="margin:0; max-width:420px">Restore the network one layer at a time. Each fixed layer unlocks the one above it.</p>
+  </div>
+
+  <section id="load-error" class="panel error-panel" hidden>
+    <h2>Dashboard unavailable</h2>
+    <p id="load-error-text" class="quiet"></p>
+  </section>
+
+  <div class="columns" id="dash">
+    <section class="panel col-main" aria-labelledby="stack-h">
+      <div class="panel-head"><h2 id="stack-h">TCP/IP stack</h2><span class="label">Top to bottom</span></div>
+      <ul class="layer-stack" id="layer-stack"></ul>
+    </section>
+
+    <div class="col-side">
+      <section class="panel" aria-labelledby="progress-h">
+        <div class="panel-head"><h2 id="progress-h">Network restored</h2><span class="label" id="progress-count"></span></div>
+        <div class="big-number" id="progress-percent" aria-live="polite">0<small>%</small></div>
+        <div class="segments" id="segments" aria-hidden="true"></div>
+        <div class="segment-labels" aria-hidden="true"><span>L1</span><span>L2</span><span>L3</span><span>L4</span></div>
+        <p class="quiet" style="margin:16px 0 0; font-size:14px">Progress is saved in this browser.</p>
+      </section>
+
+      <section class="panel" id="incident-card" aria-labelledby="incident-title" hidden>
+        <div class="panel-head"><span class="eyebrow" id="incident-number"></span><span class="badge warn" id="incident-priority"></span></div>
+        <h2 id="incident-title" style="font-size:22px"></h2>
+        <p id="incident-story" style="color:var(--text-soft); margin:10px 0 16px"></p>
+        <a class="btn ghost" id="incident-link" href="#">Open ticket</a>
+      </section>
+
+      <section class="panel log" aria-label="System log">
+        <div class="quiet" style="margin-bottom:6px">// SYSTEM LOG</div>
+        <div id="log-lines"></div>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

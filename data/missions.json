@@ -1,0 +1,65 @@
+{
+  "missions": [
+    {
+      "id": "layer1",
+      "layerNumber": 1,
+      "layer": "Network Access",
+      "status": "available",
+      "incident": "001",
+      "priority": "High",
+      "title": "[Mission title]",
+      "story": "[Story: who reported the problem and what they see.]",
+      "reportedBy": "[Story character]",
+      "affected": "[Devices or users affected]",
+      "objectives": [
+        "[Objective 1]",
+        "[Objective 2]"
+      ],
+      "topologyImage": "assets/layer1-topology.png",
+      "topologyAlt": "Starting topology for the Layer 1 mission",
+      "pkaFile": "assets/layer1.pka",
+      "hints": [
+        "[Hint 1: a gentle nudge]",
+        "[Hint 2: more specific]",
+        "[Hint 3: nearly the answer]"
+      ],
+      "checkpoints": [
+        {
+          "percent": 33,
+          "codeHash": "aa369bb705e0c554bb85c67baacb8972e9d23113c2a819a100c51eff58bd81da"
+        },
+        {
+          "percent": 67,
+          "codeHash": "1615fd7d5d4bcdab29b0e356917f29518c53201a2a9086555c61abad7703a1df"
+        },
+        {
+          "percent": 100,
+          "codeHash": "102df3314dffae9ed86522668e2b9bd404cefa64516db54ea72607b284051126"
+        }
+      ],
+      "debrief": "[What the fault was and how to diagnose it.]",
+      "lab": "Lab 1"
+    },
+    {
+      "id": "layer2",
+      "layerNumber": 2,
+      "layer": "Internet",
+      "status": "locked",
+      "title": "Coming in CEIT 436"
+    },
+    {
+      "id": "layer3",
+      "layerNumber": 3,
+      "layer": "Transport",
+      "status": "locked",
+      "title": "Coming in CEIT 436"
+    },
+    {
+      "id": "layer4",
+      "layerNumber": 4,
+      "layer": "Application",
+      "status": "locked",
+      "title": "Coming in CEIT 436"
+    }
+  ]
+}
