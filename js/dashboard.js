@@ -1,6 +1,6 @@
 // Dashboard: TCP/IP stack, overall progress and the next open incident.
-import { loadMissions } from './data.js';
-import { loadProgress, missionStatus, missionPercent, overallPercent } from './progress.js';
+import { loadMissions } from './data.js?v=5';
+import { loadProgress, missionStatus, missionPercent, overallPercent } from './progress.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 
@@ -16,7 +16,7 @@ function el(tag, className, text) {
   return node;
 }
 
-function layerItem(mission, status, pct) {
+function layerItem(mission, status, pct, missions) {
   const li = el('li');
   const row = el('div', 'layer');
   row.append(el('span', 'layer-tag', `L${mission.layerNumber}`));
@@ -25,8 +25,13 @@ function layerItem(mission, status, pct) {
   body.append(el('div', 'layer-name', mission.layer));
   const state = el('div', 'layer-state');
 
-  if (status === 'locked') {
-    state.textContent = 'Offline · coming in CEIT 436';
+  if (status === 'locked' || status === 'blocked') {
+    if (status === 'blocked') {
+      const below = missions.find((m) => m.id === mission.requires);
+      state.textContent = below ? `Offline · restore L${below.layerNumber} ${below.layer} first` : 'Offline · restore the layer below first';
+    } else {
+      state.textContent = 'Offline · coming in CEIT 436';
+    }
     row.append(body);
     body.append(state);
     const icon = el('span', 'quiet');
@@ -75,7 +80,7 @@ function logLine(time, kind, cls, text) {
 
 function render(missions, progress) {
   const byLayer = [...missions].sort((a, b) => b.layerNumber - a.layerNumber); // L4 at the top
-  $('layer-stack').replaceChildren(...byLayer.map((m) => layerItem(m, missionStatus(progress, m), missionPercent(progress, m))));
+  $('layer-stack').replaceChildren(...byLayer.map((m) => layerItem(m, missionStatus(progress, m), missionPercent(progress, m), missions)));
 
   const available = missions.filter((m) => m.status === 'available');
   const done = available.filter((m) => missionPercent(progress, m) >= 100);
@@ -88,7 +93,7 @@ function render(missions, progress) {
   $('segments').replaceChildren(
     ...byNumber.map((m) => {
       const s = missionStatus(progress, m);
-      const seg = el('div', `segment${s === 'completed' ? ' done' : s === 'locked' ? '' : ' open'}`);
+      const seg = el('div', `segment${s === 'completed' ? ' done' : s === 'locked' || s === 'blocked' ? '' : ' open'}`);
       const pct = missionPercent(progress, m);
       if (pct > 0) {
         const fill = el('div', 'fill');

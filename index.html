@@ -3,23 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trouble Quest · Network troubleshooting game</title>
+<title>NetFixers · Network troubleshooting game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<script type="module" src="js/home.js"></script>
+<link rel="stylesheet" href="css/style.css?v=5">
+<script type="module" src="js/home.js?v=5"></script>
 </head>
 <body>
 <nav class="nav" aria-label="Main">
   <a class="brand" href="index.html">
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#22d3ee" stroke-width="1.75" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="14" cy="22" r="3"/><path d="M9 6h10M8 8.5l4.5 11M20 8.5l-4.5 11"/></svg>
-    <span class="brand-name">Trouble Quest</span>
+    <img class="brand-logo" src="assets/logo.png" alt="NetFixers logo" width="46" height="40">
+    <span class="brand-name">NetFixers</span>
     <span class="brand-tag">NOC TERMINAL</span>
   </a>
   <div class="nav-links">
     <a href="dashboard.html">Dashboard</a>
-    <a href="#how" aria-current="page">How to play</a>
     <a href="about.html">About</a>
   </div>
 </nav>
@@ -28,11 +27,10 @@
   <section class="hero">
     <div class="hero-text">
       <div class="eyebrow alert"><span class="dot"></span>Incoming alert // Shift 01</div>
-      <h1 class="hero-title">[Story headline: the network is down]</h1>
-      <p class="hero-lead">[Two or three sentences: who the player is, what broke, why it matters.]</p>
+      <h1 class="hero-title">A cabling change broke NovaTech's network</h1>
+      <p class="hero-lead">You are the new junior network technician at NovaTech. Since the last maintenance, some employees can't reach internal resources while others work fine. Find the broken connections and bring the network back.</p>
       <div class="hero-actions">
         <a class="btn" id="start-btn" href="dashboard.html">Start shift</a>
-        <a class="btn ghost" href="#how">How to play</a>
       </div>
       <p class="label" id="resume-note">Requires Cisco Packet Tracer</p>
     </div>
@@ -55,15 +53,6 @@
     </div>
   </section>
 
-  <section id="how" class="page" style="padding-top:0" aria-labelledby="how-h">
-    <div class="eyebrow" id="how-h">// How a shift works</div>
-    <div class="card-row">
-      <div class="panel"><span class="step-num">01</span><h2 class="card-title">Read the ticket</h2><p class="quiet">Install Cisco Packet Tracer, then open an incident from the dashboard.</p></div>
-      <div class="panel"><span class="step-num">02</span><h2 class="card-title">Fix the network</h2><p class="quiet">Download the .pka file and find the fault, layer by layer.</p></div>
-      <div class="panel"><span class="step-num">03</span><h2 class="card-title">Submit the codes</h2><p class="quiet">Packet Tracer gives a code at each checkpoint. Enter each one to raise your progress; the 100% code closes the incident.</p></div>
-    </div>
-    <p class="quiet" style="margin:0">Don't have Packet Tracer? It is free from Cisco Networking Academy (sign-in required).</p>
-  </section>
 </main>
 </body>
 </html>

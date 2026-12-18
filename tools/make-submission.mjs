@@ -21,6 +21,10 @@ const sectionNav = `<div class="nav-links">
 html = html.slice(0, navStart) + sectionNav + html.slice(navEnd);
 html = html.replace('<a class="brand" href="index.html">', '<a class="brand" href="#main">');
 
+// The logo is hosted in the repo; the submission must use a public link to it.
+const LOGO_URL = 'https://raw.githubusercontent.com/peach1104/netfixers/main/assets/logo.png';
+html = html.replace('src="assets/logo.png"', `src="${LOGO_URL}"`);
+
 const left = [...html.matchAll(/href="(?!#|https?:)[^"]+"/g)].map((m) => m[0]);
 if (left.length) console.warn('Warning: links to other files remain:', left);
 

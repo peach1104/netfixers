@@ -49,7 +49,9 @@ a:hover { color: var(--accent-hover); }
 .nav {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
   padding: 12px 32px; border-bottom: 1px solid var(--border); background: var(--bg);
+  position: sticky; top: 0; z-index: 10;
 }
+.brand-logo { height: 40px; width: auto; display: block; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
 .brand-name { font-family: var(--font-head); font-weight: 700; font-size: 18px; }
 .brand-tag { font-family: var(--font-mono); font-size: 12px; color: var(--text-quiet); border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; }

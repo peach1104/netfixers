@@ -5,11 +5,12 @@
 //
 // Each mission's progress is the highest checkpoint reached (0 to 100).
 
-const KEY = 'troubleQuest.progress.v2';
-const OLD_KEY = 'projectHunters.progress.v1'; // earlier prototype: whole missions only
+const KEY = 'netFixers.progress.v1';
+// Saved by earlier test builds. Progress from them is deliberately dropped, so everyone starts at 0%.
+const OLD_KEYS = ['troubleQuest.progress.v3', 'troubleQuest.progress.v2', 'projectHunters.progress.v1'];
 
 function emptyProgress() {
-  return { percent: {}, started: [], hintsUsed: {}, updatedAt: null };
+  return { percent: {}, started: [], hintsUsed: {}, entered: {}, updatedAt: null };
 }
 
 function clean(saved) {
@@ -23,21 +24,15 @@ function clean(saved) {
   }
   if (!Array.isArray(p.started)) p.started = [];
   if (typeof p.hintsUsed !== 'object' || p.hintsUsed === null) p.hintsUsed = {};
+  if (typeof p.entered !== 'object' || p.entered === null || Array.isArray(p.entered)) p.entered = {};
   return p;
 }
 
 function read() {
   try {
+    for (const k of OLD_KEYS) localStorage.removeItem(k);
     const raw = localStorage.getItem(KEY);
     if (raw) return clean(JSON.parse(raw));
-    // Carry over progress saved by the earlier prototype: a completed mission is 100%.
-    const old = localStorage.getItem(OLD_KEY);
-    if (old) {
-      const o = JSON.parse(old);
-      const percent = {};
-      for (const id of Array.isArray(o.completed) ? o.completed : []) percent[id] = 100;
-      return clean({ percent, started: o.started, hintsUsed: o.hintsUsed });
-    }
   } catch {
     /* fall through to empty */
   }
@@ -70,6 +65,9 @@ export async function recordCheckpoint(missionId, percent) {
   const p = read();
   if (!p.started.includes(missionId)) p.started.push(missionId);
   p.percent[missionId] = Math.max(p.percent[missionId] || 0, Math.min(100, percent));
+  const entered = Array.isArray(p.entered[missionId]) ? p.entered[missionId] : [];
+  if (!entered.includes(percent)) entered.push(percent);
+  p.entered[missionId] = entered;
   return write(p);
 }
 
@@ -89,7 +87,7 @@ export async function recordHint(missionId, maxHints) {
 export async function resetProgress() {
   try {
     localStorage.removeItem(KEY);
-    localStorage.removeItem(OLD_KEY);
+    for (const k of OLD_KEYS) localStorage.removeItem(k);
   } catch {
     /* nothing to clear */
   }
@@ -103,20 +101,35 @@ export function missionPercent(progress, mission) {
   return progress.percent[mission.id] || 0;
 }
 
-// 'locked' | 'completed' | 'in-progress' | 'not-started'
+// A mission with "requires": "layer1" stays closed until that mission reaches 100%.
+export function isBlocked(progress, mission) {
+  return Boolean(mission.requires) && (progress.percent[mission.requires] || 0) < 100;
+}
+
+// 'locked' | 'blocked' | 'completed' | 'in-progress' | 'not-started'
+// locked: not released yet (status in missions.json). blocked: released, but the layer below is not restored.
 export function missionStatus(progress, mission) {
   if (mission.status !== 'available') return 'locked';
+  if (isBlocked(progress, mission)) return 'blocked';
   const pct = missionPercent(progress, mission);
   if (pct >= 100) return 'completed';
   if (pct > 0 || progress.started.includes(mission.id)) return 'in-progress';
   return 'not-started';
 }
 
-// Average completion of the AVAILABLE missions, as a whole percentage.
+// Average completion of the AVAILABLE missions (blocked ones count as 0%), as a whole percentage.
 // One mission at 67% gives 67%; later, two missions at 100% and 33% give 67%.
 export function overallPercent(progress, missions) {
   const available = missions.filter((m) => m.status === 'available');
   if (available.length === 0) return 0;
   const total = available.reduce((sum, m) => sum + missionPercent(progress, m), 0);
   return Math.round(total / available.length);
+}
+
+// True once the player has entered the code for this checkpoint (or passed it).
+// The 0% start code can only be known this way, since it does not raise the percentage.
+export function checkpointReached(progress, mission, percent) {
+  const pct = missionPercent(progress, mission);
+  if (percent > 0) return pct >= percent;
+  return pct > 0 || (progress.entered?.[mission.id] || []).includes(0);
 }

@@ -7,23 +7,28 @@
       "status": "available",
       "incident": "001",
       "priority": "High",
-      "title": "[Mission title]",
-      "story": "[Story: who reported the problem and what they see.]",
-      "reportedBy": "[Story character]",
-      "affected": "[Devices or users affected]",
+      "title": "The Broken Link",
+      "story": "NovaTech's office network worked fine until a recent cabling change. Now some workstations can't reach internal resources, while others still work normally. The IT department suspects the physical connections. Find out what failed and restore the network without rebuilding it.",
+      "affected": "Some NovaTech workstations; the rest still work",
       "objectives": [
-        "[Objective 1]",
-        "[Objective 2]"
+        "Examine the topology and connection map to see which devices and links are involved.",
+        "Check interface status and cable types to find out why the affected links are down.",
+        "Apply the smallest correction needed and leave unrelated devices and interfaces alone.",
+        "Verify with ping that the affected devices can reach the gateway (192.168.10.1) and the server (192.168.10.10)."
       ],
       "topologyImage": "assets/layer1-topology.png",
-      "topologyAlt": "Starting topology for the Layer 1 mission",
+      "topologyAlt": "NovaTech network: router R-HQ, switches SW-CORE and SW-ACCESS, the DNS server SRV-01 and the IT, HR, Finance and Management workstations.",
       "pkaFile": "assets/layer1.pka",
       "hints": [
-        "[Hint 1: a gentle nudge]",
-        "[Hint 2: more specific]",
-        "[Hint 3: nearly the answer]"
+        "Start with the symptoms. Which workstations can't reach the server and which still can? Compare them with the connection map in the Network Topology Document.",
+        "On each switch, run show interfaces status. Which ports are not connected or in an unexpected state, and do they match the links the map says should exist?",
+        "Look at the devices at both ends of each affected cable. Are they alike or different? Then check whether Auto-MDIX is enabled on those interfaces and whether the cable type suits them."
       ],
       "checkpoints": [
+        {
+          "percent": 0,
+          "codeHash": "2cbb77bc221b0e8c28a550e1c75a09f57da05cd5e0cffdd6eaf260c0797771c9"
+        },
         {
           "percent": 33,
           "codeHash": "aa369bb705e0c554bb85c67baacb8972e9d23113c2a819a100c51eff58bd81da"
@@ -37,15 +42,58 @@
           "codeHash": "102df3314dffae9ed86522668e2b9bd404cefa64516db54ea72607b284051126"
         }
       ],
-      "debrief": "[What the fault was and how to diagnose it.]",
+      "debrief": "Faults at the Network Access layer show up first: if the physical link is not up, nothing above it can work. Here the affected links failed because of the Ethernet cable and interface settings: the cable type did not suit the devices at its two ends, and with Auto-MDIX disabled the interface could not adjust for it. The method matters more than the fix: find which devices are affected, read the interface status before changing anything, compare it with the connection map, correct only the affected links, then verify with ping to 192.168.10.1 and 192.168.10.10.",
       "lab": "Lab 1"
     },
     {
       "id": "layer2",
       "layerNumber": 2,
       "layer": "Internet",
-      "status": "locked",
-      "title": "Coming in CEIT 436"
+      "status": "available",
+      "requires": "layer1",
+      "incident": "002",
+      "priority": "High",
+      "title": "The New Department",
+      "story": "NovaTech has opened a new Customer Support department, connected to the company network through a second interface on the main router. Since the installation, some of the new workstations can't reach the company network at all, while others reach some resources but can't use services by their usual names. The IT department suspects wrong IPv4 settings. Find each fault and restore communication without touching devices that already work.",
+      "affected": "The new Customer Support workstations (PC-CS-01 to PC-CS-04); the existing office LAN still works",
+      "objectives": [
+        "Compare the Customer Support workstations with the addressing plan in the Network Topology Document (LAN 192.168.20.0/24, gateway 192.168.20.1, DNS 192.168.10.10).",
+        "Check each workstation's IP address, subnet mask, default gateway and DNS server, and note every value that differs from the plan.",
+        "Collect evidence with ipconfig and ping before changing anything, and correct only the wrong settings on the affected workstations.",
+        "Verify after each correction: every workstation reaches its gateway (192.168.20.1), the server (192.168.10.10) and the server by name (intranet.novatech.local)."
+      ],
+      "topologyImage": "assets/layer2-topology.png",
+      "topologyAlt": "NovaTech network with the new department: router R-HQ links the existing LAN (SW-CORE, SW-ACCESS, the server SRV-01 and the IT, HR, Finance and Management workstations) to the Customer Support LAN (switch SW-CS, workstations PC-CS-01 to PC-CS-04 and PRINTER-CS).",
+      "pkaFile": "assets/layer2.pka",
+      "hints": [
+        "Start with the symptoms on each Customer Support workstation. Can it ping its own gateway? The server's IP address? The server's name? Where the tests start failing tells you which setting to look at.",
+        "Run ipconfig /all on each workstation and line its values up against the addressing plan, one column at a time: IP address, subnet mask, default gateway, DNS server. A setting can look almost right and still be wrong.",
+        "Ask what each setting does. Is the address inside 192.168.20.0/24? Does the mask put the gateway and the address in the same network? Is the gateway the router interface on this LAN? Does the DNS server point to the machine that actually runs DNS?"
+      ],
+      "checkpoints": [
+        {
+          "percent": 0,
+          "codeHash": "6ed7f75ae57d76aa3ad3513c258e54a4d99551c6ef13f74edd242d27a6866888"
+        },
+        {
+          "percent": 25,
+          "codeHash": "f9e2d83aaa4a77dad7f148d29de4f531bbd038c5e380c2ac822989d8c8209754"
+        },
+        {
+          "percent": 50,
+          "codeHash": "44b48b5feb8989487c6c4e4f0979214f269d9b7ff05e6fb1f0d44ed3bb4f5272"
+        },
+        {
+          "percent": 75,
+          "codeHash": "5636cbe807484cefa8d2a36fd6c53c5fda1077619e58474c29233998faa17b50"
+        },
+        {
+          "percent": 100,
+          "codeHash": "9258dafe575b508a83a9e313bc29a149e5844e32f4caa74347019c343afae404"
+        }
+      ],
+      "debrief": "Internet layer faults leave the cable and the link light working, so the physical checks from Lab 1 all pass. The problems were in the IPv4 settings of the new workstations, and each kind of mistake breaks something different: an address outside 192.168.20.0/24 cuts the host off from its own network; a wrong subnet mask makes the host misjudge which addresses are local, so even the gateway can fall outside its network; a gateway from the other LAN leaves the host unable to send anything beyond its own network; and a wrong DNS server leaves IP addresses working while names such as intranet.novatech.local fail. The method is the same as before: test to see where communication stops, compare the configuration with the addressing plan, correct only the wrong value, then verify with ping by address and by name.",
+      "lab": "Lab 2"
     },
     {
       "id": "layer3",

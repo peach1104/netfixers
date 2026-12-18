@@ -1,8 +1,8 @@
 // Mission page: renders one mission from missions.json (mission.html?id=layer1),
 // handles hints, checks checkpoint codes and records progress.
-import { getMission } from './data.js';
-import { loadProgress, markStarted, recordCheckpoint, recordHint, missionStatus, missionPercent } from './progress.js';
-import { matchCheckpoint } from './validation.js';
+import { loadMissions } from './data.js?v=5';
+import { loadProgress, markStarted, recordCheckpoint, recordHint, missionStatus, missionPercent, checkpointReached, isBlocked } from './progress.js?v=5';
+import { matchCheckpoint } from './validation.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 
@@ -25,7 +25,7 @@ function showLoadError(message) {
   $('mission').hidden = true;
   $('load-error-text').textContent = message;
   $('load-error').hidden = false;
-  document.title = 'Incident not found · Trouble Quest';
+  document.title = 'Incident not found · NetFixers';
 }
 
 function setStatusBadge(status, pct) {
@@ -33,6 +33,8 @@ function setStatusBadge(status, pct) {
   badge.textContent = status === 'in-progress' && pct > 0 ? `In progress · ${pct}%` : STATUS_TEXT[status] || status;
   badge.className = `badge ${status === 'completed' ? 'ok' : 'warn'}`;
 }
+
+let progressNow = null; // latest saved progress, for the checkpoint dots
 
 function renderCheckpoints(mission, pct) {
   $('cp-percent').textContent = `${pct}%`;
@@ -44,7 +46,8 @@ function renderCheckpoints(mission, pct) {
     ...checkpointsOf(mission).map((c) => {
       const li = document.createElement('li');
       li.textContent = `${c.percent}%`;
-      if (pct >= c.percent) li.classList.add('reached');
+      const done = c.percent === 0 ? pct > 0 || (progressNow && checkpointReached(progressNow, mission, 0)) : pct >= c.percent;
+      if (done) li.classList.add('reached');
       if (c.percent >= 100) li.classList.add('final');
       return li;
     }),
@@ -105,13 +108,13 @@ function showResolved(mission) {
 }
 
 function renderMission(mission, progress) {
-  document.title = `${mission.title} · Trouble Quest`;
+  document.title = `${mission.title} · NetFixers`;
   const lab = mission.lab ? ` // ${mission.lab}` : '';
   $('m-eyebrow').textContent = `Incident #${mission.incident || '—'} // L${mission.layerNumber} ${mission.layer}${lab}`;
   $('m-title').textContent = mission.title;
   $('m-priority').textContent = `Priority ${mission.priority || 'normal'}`;
   $('m-story').textContent = mission.story || '';
-  $('m-reported').textContent = mission.reportedBy || '—';
+  $('code-input').placeholder = `LAB${String(mission.layerNumber).padStart(2, '0')}-00-000`;
   $('m-affected').textContent = mission.affected || '—';
 
   $('m-objectives').replaceChildren(
@@ -145,6 +148,7 @@ function renderMission(mission, progress) {
     if (status !== 'completed') setStatusBadge(status, missionPercent(p, mission));
   });
 
+  progressNow = progress;
   const status = missionStatus(progress, mission);
   const pct = missionPercent(progress, mission);
   setStatusBadge(status, pct);
@@ -195,8 +199,11 @@ function wireCodeForm(mission) {
       return;
     }
 
-    const before = missionPercent(await loadProgress(), mission);
+    const beforeProgress = await loadProgress();
+    const before = missionPercent(beforeProgress, mission);
+    const wasReached = checkpointReached(beforeProgress, mission, reached);
     const saved = await recordCheckpoint(mission.id, reached);
+    progressNow = saved;
     const now = missionPercent(saved, mission);
     input.value = '';
 
@@ -209,7 +216,10 @@ function wireCodeForm(mission) {
     submit.disabled = false;
     setStatusBadge('in-progress', now);
     renderCheckpoints(mission, now);
-    if (reached <= before) {
+    if (reached === 0 && !wasReached) {
+      const next = checkpoints.find((c) => c.percent > 0);
+      setMessage('ok', `OK  Start code accepted. Lab started at 0%.${next ? ` Next checkpoint ${next.percent}%.` : ''}`);
+    } else if (reached <= before) {
       setMessage('ok', `OK  Checkpoint ${reached}% was already recorded. You are at ${now}%.`);
     } else {
       const next = checkpoints.find((c) => c.percent > now);
@@ -226,8 +236,10 @@ async function init() {
   }
 
   let mission;
+  let missions;
   try {
-    mission = await getMission(id);
+    missions = await loadMissions();
+    mission = missions.find((m) => m.id === id) || null;
   } catch (err) {
     showLoadError(`The incident data could not be loaded. ${err.message}`);
     return;
@@ -241,10 +253,19 @@ async function init() {
     return;
   }
 
-  const progress = await loadProgress();
-  renderMission(mission, progress);
-  wireHints(mission);
-  wireCodeForm(mission);
+  try {
+    const progress = await loadProgress();
+    if (isBlocked(progress, mission)) {
+      const below = missions.find((m) => m.id === mission.requires);
+      showLoadError(`This incident opens once the ${below ? below.layer : 'previous'} layer is restored. Finish that incident first.`);
+      return;
+    }
+    renderMission(mission, progress);
+    wireHints(mission);
+    wireCodeForm(mission);
+  } catch (err) {
+    showLoadError(`This incident could not be displayed. ${err.message}`);
+  }
 }
 
-init();
+init().catch((err) => showLoadError(`Something went wrong. ${err.message}`));
