@@ -193,3 +193,70 @@ h2 { margin: 0; font-family: var(--font-head); font-size: 20px; }
 .segment.done .fill { background: var(--ok); }
 .layer-meter { flex-basis: 100%; height: 6px; border-radius: 3px; background: #1e293b; overflow: hidden; }
 .layer-meter > div { height: 100%; background: var(--accent); }
+
+/* How to play (howto.html).
+   The steps are fully visible by default; the load animation only runs when the
+   visitor has not asked for reduced motion, so nothing can get stuck hidden. */
+.howto { min-height: calc(100vh - 70px); display: grid; place-items: center; padding: 56px 20px; }
+.howto-wrap { width: 100%; max-width: 580px; text-align: center; }
+.howto-heading { font-family: var(--font-head); font-size: clamp(34px, 6vw, 46px); line-height: 1.1; margin: 8px 0 6px; }
+.howto-sub { color: var(--text-quiet); margin: 0 0 40px; }
+.howto-steps { list-style: none; margin: 0; padding: 0; text-align: left; position: relative; }
+/* The cable: one segment per step, from its port to the next one, so it always
+   ends at the last port whatever the text wraps to. A cyan pulse runs along it on load. */
+.howto-step:not(:last-child)::before, .howto-step:not(:last-child)::after {
+  content: ""; position: absolute; left: 43px; top: 42px; width: 2px; height: 100%;
+}
+.howto-step:not(:last-child)::before { background: var(--border-strong); }
+.howto-step:not(:last-child)::after { height: 0; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.howto-step {
+  position: relative; z-index: 1; display: grid; grid-template-columns: 56px 1fr; gap: 20px;
+  padding: 14px 16px; border-radius: 12px; outline: none; transition: transform .25s, background .25s;
+}
+.howto-step:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+/* The port: amber when idle, with a small blinking status light. */
+.howto-num {
+  position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 20px var(--font-mono); background: var(--panel);
+  border: 1.5px solid var(--warn); color: var(--warn); box-shadow: 0 0 12px rgba(251, 191, 36, .25);
+  transition: background .3s, border-color .3s, color .3s, box-shadow .3s;
+}
+.howto-num::before {
+  content: ""; position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--warn); box-shadow: 0 0 6px var(--warn);
+}
+.howto-check { position: absolute; inset: 0; display: grid; place-items: center; color: var(--bg); opacity: 0; transform: scale(.4); transition: opacity .3s, transform .3s; }
+.howto-title { font-family: var(--font-head); font-weight: 700; font-size: 20px; margin: 4px 0 2px; transition: color .25s; }
+.howto-desc { color: var(--text-quiet); font-size: 15px; margin: 0; }
+/* Hover or keyboard focus: link up. */
+.howto-step:hover, .howto-step:focus-visible { background: rgba(52, 211, 153, .06); transform: translateY(-2px); }
+/* !important beats the finished load animation's fill without restarting it on mouse-out. */
+.howto-step:hover .howto-num, .howto-step:focus-visible .howto-num {
+  border-color: var(--ok) !important; background: var(--ok) !important; color: transparent !important;
+  box-shadow: 0 0 0 6px rgba(52, 211, 153, .15), 0 0 22px rgba(52, 211, 153, .45) !important;
+}
+.howto-step:hover .howto-num::before, .howto-step:focus-visible .howto-num::before { opacity: 1 !important; background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+.howto-step:hover .howto-check, .howto-step:focus-visible .howto-check { opacity: 1; transform: none; }
+.howto-step:hover .howto-title, .howto-step:focus-visible .howto-title { color: var(--ok); }
+.howto-start { margin-top: 40px; transition: background .2s, transform .2s; }
+.howto-start:hover { transform: translateY(-2px); }
+.howto-link { font-size: 14px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .howto-step:not(:last-child)::after { animation: howto-cable .45s ease-in-out forwards; }
+  .howto-step:nth-child(1)::after { animation-delay: .25s; }
+  .howto-step:nth-child(2)::after { animation-delay: .7s; }
+  .howto-step:nth-child(3)::after { animation-delay: 1.15s; }
+  .howto-step { opacity: 0; translate: 0 10px; animation: howto-rise .5s ease-out forwards; }
+  .howto-num { border-color: var(--border-strong); color: var(--text-soft); box-shadow: none; animation: howto-amber .5s ease-out forwards; }
+  .howto-num::before { opacity: 0; animation: howto-on .3s forwards, howto-blink 1.4s 2.2s infinite; }
+  .howto-step:nth-child(1), .howto-step:nth-child(1) .howto-num, .howto-step:nth-child(1) .howto-num::before { animation-delay: .15s, 2.2s; }
+  .howto-step:nth-child(2), .howto-step:nth-child(2) .howto-num, .howto-step:nth-child(2) .howto-num::before { animation-delay: .6s, 2.2s; }
+  .howto-step:nth-child(3), .howto-step:nth-child(3) .howto-num, .howto-step:nth-child(3) .howto-num::before { animation-delay: 1.05s, 2.2s; }
+  .howto-step:nth-child(4), .howto-step:nth-child(4) .howto-num, .howto-step:nth-child(4) .howto-num::before { animation-delay: 1.5s, 2.2s; }
+}
+@keyframes howto-cable { 0% { height: 0; opacity: 1; } 80% { height: 100%; opacity: 1; } 100% { height: 100%; opacity: .45; box-shadow: none; } }
+@keyframes howto-rise { to { opacity: 1; translate: none; } }
+@keyframes howto-amber { to { border-color: var(--warn); color: var(--warn); box-shadow: 0 0 12px rgba(251, 191, 36, .25); } }
+@keyframes howto-on { to { opacity: 1; } }
+@keyframes howto-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }

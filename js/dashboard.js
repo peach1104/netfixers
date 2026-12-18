@@ -1,6 +1,6 @@
 // Dashboard: TCP/IP stack, overall progress and the next open incident.
-import { loadMissions } from './data.js?v=5';
-import { loadProgress, missionStatus, missionPercent, overallPercent } from './progress.js?v=5';
+import { loadMissions } from './data.js?v=6';
+import { loadProgress, missionStatus, missionPercent, overallPercent } from './progress.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 

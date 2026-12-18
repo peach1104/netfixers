@@ -1,8 +1,8 @@
 // Mission page: renders one mission from missions.json (mission.html?id=layer1),
 // handles hints, checks checkpoint codes and records progress.
-import { loadMissions } from './data.js?v=5';
-import { loadProgress, markStarted, recordCheckpoint, recordHint, missionStatus, missionPercent, checkpointReached, isBlocked } from './progress.js?v=5';
-import { matchCheckpoint } from './validation.js?v=5';
+import { loadMissions } from './data.js?v=6';
+import { loadProgress, markStarted, recordCheckpoint, recordHint, missionStatus, missionPercent, checkpointReached, isBlocked } from './progress.js?v=6';
+import { matchCheckpoint } from './validation.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 

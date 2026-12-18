@@ -1,6 +1,6 @@
 // Main menu: "Start shift" becomes "Continue shift" once the player has progress.
-import { loadMissions } from './data.js?v=5';
-import { loadProgress, overallPercent } from './progress.js?v=5';
+import { loadMissions } from './data.js?v=6';
+import { loadProgress, overallPercent } from './progress.js?v=6';
 
 async function init() {
   const progress = await loadProgress();

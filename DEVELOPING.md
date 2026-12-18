@@ -23,6 +23,7 @@ Open http://localhost:8000/dashboard.html. VS Code's "Live Server" extension als
 | File | What it does |
 | --- | --- |
 | `index.html`, `js/home.js` | Main menu; "Start shift" becomes "Continue shift" once there is progress |
+| `howto.html` | How to play: four steps with a CSS-only load animation (styles under `/* How to play */` in `css/style.css`) |
 | `about.html` | Project page following the course guide; self-contained (CSS inside) |
 | `group01.html` | The course submission, built from `about.html` (see below) |
 | `dashboard.html`, `js/dashboard.js` | TCP/IP stack, progress %, next incident |

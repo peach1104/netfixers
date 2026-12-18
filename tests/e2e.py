@@ -143,6 +143,7 @@ with sync_playwright() as pw:
     expect(page.locator("#cp-steps li")).to_have_count(5)
     expect(page.locator("#code-input")).to_have_attribute("placeholder", "LAB02-00-000")
     expect(page.locator("#m-topology")).to_be_visible()
+    page.wait_for_function("document.getElementById('m-topology').complete")
     assert page.eval_on_selector("#m-topology", "i => i.naturalWidth") > 0, "Lab 2 topology image did not load"
     assert page.request.get(f"{BASE}/assets/layer2.pka").status == 200, "Lab 2 .pka missing"
     code.fill("TEST-33-AAA")  # a Lab 1 code does not count for Lab 2
@@ -174,13 +175,43 @@ with sync_playwright() as pw:
     expect(page.locator("#start-btn")).to_have_text("Continue shift")
     expect(page.locator("#resume-note")).to_have_text("Network 100% restored")
 
+    # 7b2. How to play: four steps, linked from every game page, green on keyboard focus.
+    page.goto(f"{BASE}/howto.html")
+    steps = page.locator(".howto-steps > li")
+    expect(steps).to_have_count(4)
+    expect(steps.nth(0).locator(".howto-title")).to_have_text("Open an incident")
+    expect(steps.nth(3).locator(".howto-title")).to_have_text("Enter the codes")
+    for i in range(4):
+        expect(steps.nth(i).locator(".howto-desc")).to_be_visible()
+    expect(page.get_by_role("link", name="Start shift")).to_have_attribute("href", "dashboard.html")
+    expect(page.locator('nav a[href="howto.html"]')).to_have_attribute("aria-current", "page")
+    page.wait_for_timeout(2600)  # let the load animation finish
+    steps.nth(1).focus()
+    page.wait_for_timeout(400)
+    bg = steps.nth(1).locator(".howto-num").evaluate("e => getComputedStyle(e).backgroundColor")
+    assert bg == "rgb(52, 211, 153)", f"focused step should turn green, got {bg}"
+    for path in ["index.html", "dashboard.html", "mission.html?id=layer1", "about.html"]:
+        page.goto(f"{BASE}/{path}")
+        expect(page.locator('nav a[href="howto.html"]')).to_have_text("How to play")
+    page.goto(f"{BASE}/index.html")
+    expect(page.locator('main a[href="howto.html"]')).to_be_visible()
+    assert "howto.html" not in page.request.get(f"{BASE}/group01.html").text(), "group01.html must stay single-file"
+
+    # 7b3. Reduced motion: every step is visible straight away.
+    rm = browser.new_page(reduced_motion="reduce")
+    rm.route("**/fonts.g*/**", lambda r: r.abort())
+    rm.goto(f"{BASE}/howto.html")
+    ops = rm.eval_on_selector_all(".howto-steps > li", "els => els.map(e => getComputedStyle(e).opacity)")
+    assert ops == ["1", "1", "1", "1"], f"reduced motion should show all steps, got {ops}"
+    rm.close()
+
     # 7c. About page has the guide's required sections, in order.
     page.goto(f"{BASE}/about.html")
     ids = page.eval_on_selector_all("main section[id]", "els => els.map(e => e.id)")
     assert ids[:6] == ["team", "summary", "features", "technology", "audience", "visuals"], ids
 
     # 7d. Every same-site link on every page points to a file that exists.
-    for path in ["index.html", "dashboard.html", "mission.html?id=layer1", "mission.html?id=layer2", "about.html"]:
+    for path in ["index.html", "dashboard.html", "mission.html?id=layer1", "mission.html?id=layer2", "about.html", "howto.html"]:
         page.goto(f"{BASE}/{path}")
         hrefs = page.eval_on_selector_all("a[href]", "els => els.map(a => a.href)")
         for h in hrefs:
@@ -199,7 +230,7 @@ with sync_playwright() as pw:
         expect(page.locator("#load-error-text")).to_contain_text(text)
 
     # 8b. The game name is in the nav and the title of every page (also on the error state).
-    for path in ["index.html", "dashboard.html", "mission.html?id=layer1", "mission.html?id=nope", "about.html", "group01.html"]:
+    for path in ["index.html", "dashboard.html", "mission.html?id=layer1", "mission.html?id=nope", "about.html", "group01.html", "howto.html"]:
         page.goto(f"{BASE}/{path}")
         expect(page.locator("nav .brand")).to_contain_text("NetFixers")
         assert "NetFixers" in page.title(), f"{path} title lacks the game name: {page.title()}"
@@ -217,7 +248,7 @@ with sync_playwright() as pw:
     # 9. Phone width: no sideways scrolling.
     page.set_viewport_size({"width": 375, "height": 800})
     page.evaluate("localStorage.setItem('netFixers.progress.v1', JSON.stringify({percent:{layer1:100}, started:['layer1']}))")
-    for path in ["index.html", "dashboard.html", "mission.html?id=layer1", "mission.html?id=layer2", "about.html", "group01.html"]:
+    for path in ["index.html", "dashboard.html", "mission.html?id=layer1", "mission.html?id=layer2", "about.html", "group01.html", "howto.html"]:
         page.goto(f"{BASE}/{path}")
         page.wait_for_timeout(200)
         wide = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
